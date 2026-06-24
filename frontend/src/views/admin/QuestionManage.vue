@@ -1,7 +1,15 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import * as adminApi from '@/api/modules/admin';
 import { ElMessage, ElMessageBox } from 'element-plus';
+
+const questionRules = reactive({
+  type: [{ required: true, message: '选择题型', trigger: 'change' }],
+  title: [{ required: true, message: '请输入题干', trigger: 'blur' }],
+  optionA: [{ required: true, message: '请输入A选项', trigger: 'blur' }],
+  optionB: [{ required: true, message: '请输入B选项', trigger: 'blur' }],
+  answer: [{ required: true, message: '请输入正确答案', trigger: 'blur' }],
+});
 
 const loading = ref(false);
 const list = ref([]);
@@ -49,6 +57,8 @@ async function handleDelete(row) {
 }
 
 async function handleSave() {
+  const valid = await formRef.value?.validate().catch(() => false);
+  if (!valid) return;
   try {
     if (isEdit.value) {
       await adminApi.updateQuestion(form.value.id, form.value);
@@ -85,15 +95,15 @@ onMounted(fetchData);
   </el-card>
 
   <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑题目' : '新增题目'" width="600px">
-    <el-form ref="formRef" :model="form" label-width="100px">
-      <el-form-item label="题型"><el-select v-model="form.type"><el-option v-for="t in ['言语理解','判断推理','数量关系','资料分析','常识判断']" :key="t" :label="t" :value="t" /></el-select></el-form-item>
-      <el-form-item label="题干"><el-input v-model="form.title" type="textarea" :rows="3" /></el-form-item>
-      <el-form-item label="A选项"><el-input v-model="form.optionA" /></el-form-item>
-      <el-form-item label="B选项"><el-input v-model="form.optionB" /></el-form-item>
-      <el-form-item label="C选项"><el-input v-model="form.optionC" /></el-form-item>
-      <el-form-item label="D选项"><el-input v-model="form.optionD" /></el-form-item>
-      <el-form-item label="正确答案"><el-input v-model="form.answer" /></el-form-item>
-      <el-form-item label="解析"><el-input v-model="form.analysis" type="textarea" /></el-form-item>
+    <el-form ref="formRef" :model="form" :rules="questionRules" label-width="100px">
+      <el-form-item label="题型" prop="type"><el-select v-model="form.type"><el-option v-for="t in ['言语理解','判断推理','数量关系','资料分析','常识判断']" :key="t" :label="t" :value="t" /></el-select></el-form-item>
+      <el-form-item label="题干" prop="title"><el-input v-model="form.title" type="textarea" :rows="3" maxlength="2000" /></el-form-item>
+      <el-form-item label="A选项" prop="optionA"><el-input v-model="form.optionA" maxlength="500" /></el-form-item>
+      <el-form-item label="B选项" prop="optionB"><el-input v-model="form.optionB" maxlength="500" /></el-form-item>
+      <el-form-item label="C选项"><el-input v-model="form.optionC" maxlength="500" /></el-form-item>
+      <el-form-item label="D选项"><el-input v-model="form.optionD" maxlength="500" /></el-form-item>
+      <el-form-item label="正确答案" prop="answer"><el-input v-model="form.answer" maxlength="100" /></el-form-item>
+      <el-form-item label="解析"><el-input v-model="form.analysis" type="textarea" maxlength="2000" /></el-form-item>
       <el-form-item label="难度"><el-input-number v-model="form.difficulty" :min="1" :max="3" /></el-form-item>
     </el-form>
     <template #footer>

@@ -51,6 +51,12 @@ public class PositionController {
         return Result.success(data);
     }
 
+    @GetMapping("/{id}/history")
+    @Operation(summary = "获取岗位历史数据")
+    public Result<List<PositionHistory>> getHistory(@PathVariable Long id) {
+        return Result.success(positionService.getHistory(id));
+    }
+
     @GetMapping("/analysis/summary")
     @Operation(summary = "获取分析概览（年度趋势+城市热度）")
     public Result<AnalysisSummaryDTO> getSummary() {

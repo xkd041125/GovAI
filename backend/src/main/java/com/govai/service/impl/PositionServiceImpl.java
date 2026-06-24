@@ -76,6 +76,7 @@ public class PositionServiceImpl implements PositionService {
     }
 
     @Override
+    @org.springframework.cache.annotation.Cacheable(value = "analysis", key = "'prediction_' + #positionId")
     public PredictionDTO predict(Long positionId) {
         Position position = positionMapper.selectById(positionId);
         if (position == null) {

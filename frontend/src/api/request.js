@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { ElMessage } from 'element-plus';
+import router from '@/router';
 
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE || 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_BASE || '/api',
   timeout: 30000
 });
 
@@ -32,8 +33,9 @@ service.interceptors.response.use(
       if (refreshToken && !error.config._retry) {
         error.config._retry = true;
         try {
+          // 使用原始 axios 避免循环依赖（auth 模块依赖 request 实例）
           const res = await axios.post(
-            `${import.meta.env.VITE_API_BASE || 'http://localhost:8080/api'}/auth/refresh`,
+            `${import.meta.env.VITE_API_BASE || '/api'}/auth/refresh`,
             { refreshToken }
           );
           if (res.data.code === 200) {
@@ -44,12 +46,11 @@ service.interceptors.response.use(
             return service(error.config);
           }
         } catch (e) {
-          // refresh failed, redirect to login
+          ElMessage.error('登录已过期，请重新登录');
         }
       }
       localStorage.clear();
-      ElMessage.error('登录已过期，请重新登录');
-      window.location.href = '/login';
+      router.push('/login');
       return Promise.reject(error);
     }
     ElMessage.error(error.response?.data?.message || error.message || '网络错误');

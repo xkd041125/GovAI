@@ -23,6 +23,10 @@ async function ask(q) {
   try {
     const result = await ragAsk(query);
     messages.value.push({ role: 'assistant', content: result.answer, sources: result.sources || [] });
+    // 限制消息历史上限，防止内存无限增长
+    if (messages.value.length > 100) {
+      messages.value = messages.value.slice(-50);
+    }
     question.value = '';
   } catch (e) {
     ElMessage.error('问答请求失败');
@@ -68,7 +72,7 @@ async function ask(q) {
     </div>
 
     <div class="input-area">
-      <el-input v-model="question" placeholder="输入您的问题..." @keyup.enter="ask()" />
+      <el-input v-model="question" placeholder="输入您的问题..." maxlength="2000" show-word-limit @keyup.enter="ask()" />
       <el-button type="primary" :loading="loading" @click="ask()" style="margin-left:8px">发送</el-button>
     </div>
   </el-card>

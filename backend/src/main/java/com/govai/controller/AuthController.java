@@ -1,9 +1,11 @@
 package com.govai.controller;
 
+import com.govai.common.ErrorCode;
 import com.govai.common.Result;
 import com.govai.dto.request.LoginRequest;
 import com.govai.dto.request.RegisterRequest;
 import com.govai.dto.response.LoginResponse;
+import com.govai.exception.BusinessException;
 import com.govai.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,6 +42,9 @@ public class AuthController {
     @Operation(summary = "刷新Token")
     public Result<LoginResponse> refresh(@RequestBody Map<String, String> body) {
         String refreshToken = body.get("refreshToken");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "refreshToken不能为空");
+        }
         return Result.success(userService.refreshToken(refreshToken));
     }
 }

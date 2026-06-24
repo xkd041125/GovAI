@@ -1,6 +1,7 @@
 package com.govai.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -31,4 +32,8 @@ public class WrongQuestion {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    /** 关联的题目信息（MyBatis 关联查询填充） */
+    @TableField(exist = false)
+    private Question question;
 }

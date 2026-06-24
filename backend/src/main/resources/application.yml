@@ -5,23 +5,31 @@ spring:
   application:
     name: govai-backend
   datasource:
-    url: jdbc:mysql://localhost:3306/govai?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
-    username: root
-    password: root
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/govai?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
   autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+    exclude: []
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 5s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 2
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
       id-type: auto
@@ -31,14 +39,23 @@ mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
 
 jwt:
-  secret: govai-zhejiang-exam-system-jwt-secret-key-2026-must-be-long-enough
+  secret: ${JWT_SECRET}
   expiration: 7200000
   refresh-expiration: 604800000
 
 deepseek:
-  api-key: ${DEEPSEEK_API_KEY:sk-your-api-key-here}
+  api-key: ${DEEPSEEK_API_KEY}
   base-url: https://api.deepseek.com/v1
   model: deepseek-chat
+
+agent-service:
+  url: ${AGENT_SERVICE_URL:http://localhost:8000}
+  enabled: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  internal-api-key: ${INTERNAL_API_KEY:}
 
 logging:
   level:

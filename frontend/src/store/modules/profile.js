@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { getProfile, updateProfile } from '@/api/modules/user';
+import { ElMessage } from 'element-plus';
 
 export const useProfileStore = defineStore('profile', () => {
   const major = ref('计算机科学与技术');
@@ -22,7 +23,8 @@ export const useProfileStore = defineStore('profile', () => {
         targetCategory.value = data.targetCategory || targetCategory.value;
       }
     } catch (e) {
-      // use defaults
+      ElMessage.warning('获取个人画像失败，使用默认值');
+      console.error('fetchProfile error:', e);
     }
   }
 

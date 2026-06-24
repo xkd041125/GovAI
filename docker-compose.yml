@@ -1,11 +1,9 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
     container_name: govai-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: govai
       TZ: Asia/Shanghai
     ports:
@@ -30,6 +28,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    volumes:
+      - redis-data:/data
 
   backend:
     build:
@@ -44,12 +44,42 @@ services:
       SPRING_DATASOURCE_PASSWORD: root
       SPRING_DATA_REDIS_HOST: redis
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-sk-your-api-key-here}
+      AGENT_SERVICE_URL: http://agent-service:8000
       TZ: Asia/Shanghai
+      JWT_SECRET: ${JWT_SECRET}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-govai-internal-key}
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  agent-service:
+    build:
+      context: ./agent-service
+      dockerfile: Dockerfile
+    container_name: govai-agent
+    ports:
+      - "8000:8000"
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-sk-your-api-key-here}
+      DEEPSEEK_BASE_URL: https://api.deepseek.com/v1
+      DEEPSEEK_MODEL: deepseek-chat
+      JAVA_BACKEND_URL: http://backend:8080
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-govai-internal-key}
+      TZ: Asia/Shanghai
+    depends_on:
+      - backend
+    restart: unless-stopped
 
   frontend:
     build:
@@ -60,6 +90,9 @@ services:
       - "80:80"
     depends_on:
       - backend
+      - agent-service
+    restart: unless-stopped
 
 volumes:
   mysql-data:
+  redis-data:

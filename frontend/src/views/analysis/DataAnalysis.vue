@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { getAnalysisSummary } from '@/api/modules/position';
 import VChart from 'vue-echarts';
 import { use } from 'echarts/core';
@@ -12,11 +12,14 @@ use([CanvasRenderer, BarChart, LineChart, GridComponent, TooltipComponent, Legen
 const loading = ref(true);
 const summary = ref(null);
 
+const error = ref('');
+
 onMounted(async () => {
   try {
     summary.value = await getAnalysisSummary();
   } catch (e) {
-    // handle error
+    error.value = '加载分析数据失败，请稍后重试';
+    console.error('加载分析数据失败:', e);
   } finally {
     loading.value = false;
   }
@@ -40,8 +43,6 @@ const trendOption = computed(() => {
     ]
   };
 });
-
-import { computed } from 'vue';
 
 const cityOption = computed(() => {
   if (!summary.value) return {};

@@ -72,7 +72,7 @@ async function handleRegister() {
 
           <el-form ref="formRef" :model="form" :rules="rules">
             <el-form-item prop="username">
-              <el-input v-model="form.username" placeholder="用户名（3-50个字符）" size="large" />
+              <el-input v-model="form.username" placeholder="用户名（3-50个字符）" size="large" autocomplete="username" maxlength="50" />
             </el-form-item>
             <el-form-item prop="password">
               <el-input v-model="form.password" type="password" show-password placeholder="密码（至少6个字符）" size="large" />
@@ -80,11 +80,11 @@ async function handleRegister() {
             <el-form-item prop="confirmPassword">
               <el-input v-model="form.confirmPassword" type="password" show-password placeholder="确认密码" size="large" />
             </el-form-item>
-            <el-form-item>
-              <el-input v-model="form.realName" placeholder="真实姓名（选填）" size="large" />
+            <el-form-item prop="realName">
+              <el-input v-model="form.realName" placeholder="真实姓名（选填）" size="large" autocomplete="name" maxlength="50" />
             </el-form-item>
-            <el-form-item>
-              <el-input v-model="form.phone" placeholder="手机号（选填）" size="large" />
+            <el-form-item prop="phone">
+              <el-input v-model="form.phone" placeholder="手机号（选填）" size="large" autocomplete="tel" maxlength="20" />
             </el-form-item>
             <el-form-item>
               <el-button type="primary" size="large" style="width:100%;font-weight:600" :loading="loading" @click="handleRegister">

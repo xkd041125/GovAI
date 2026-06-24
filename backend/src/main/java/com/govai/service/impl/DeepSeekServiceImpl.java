@@ -62,11 +62,11 @@ public class DeepSeekServiceImpl implements DeepSeekService {
             String url = deepSeekConfig.getBaseUrl() + CHAT_ENDPOINT;
             String requestBody = buildRequestBody(systemPrompt, userMessage, history, jsonMode);
 
-            log.debug("DeepSeek请求: url={}, body={}", url, requestBody);
+            log.debug("DeepSeek请求: url={}, bodyLength={}", url, requestBody != null ? requestBody.length() : 0);
 
             String response = restTemplate.postForObject(url, requestBody, String.class);
 
-            log.debug("DeepSeek响应: {}", response);
+            log.debug("DeepSeek响应: length={}", response != null ? response.length() : 0);
 
             return parseResponse(response);
         } catch (RestClientException e) {

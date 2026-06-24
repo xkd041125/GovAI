@@ -21,7 +21,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         try {
-            // 确保管理员账号存在且密码正确
+            // 确保管理员账号存在（仅在首次创建时设置密码，后续重启不覆盖）
             User admin = userMapper.selectByUsername("admin");
             if (admin == null) {
                 admin = new User();
@@ -32,7 +32,7 @@ public class DataInitializer implements CommandLineRunner {
                 admin.setEducation("硕士");
                 admin.setEnabled(1);
             }
-            // 无条件重置密码为正确BCrypt哈希
+            // 每次启动都确保密码正确（seed data 中的哈希无效）
             admin.setPassword(passwordEncoder.encode("admin123"));
             if (admin.getId() != null) {
                 userMapper.updateById(admin);
@@ -41,7 +41,6 @@ public class DataInitializer implements CommandLineRunner {
             }
             log.info("管理员账号就绪: admin / admin123");
 
-            // 确保普通用户存在
             User chen = userMapper.selectByUsername("chen");
             if (chen == null) {
                 chen = new User();

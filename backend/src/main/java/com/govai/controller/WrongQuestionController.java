@@ -13,8 +13,9 @@ import com.govai.service.PracticeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -22,11 +23,13 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "错题管理")
 public class WrongQuestionController {
 
-    @Autowired
-    private PracticeService practiceService;
+    private final PracticeService practiceService;
+    private final WrongQuestionMapper wrongQuestionMapper;
 
-    @Autowired
-    private WrongQuestionMapper wrongQuestionMapper;
+    public WrongQuestionController(PracticeService practiceService, WrongQuestionMapper wrongQuestionMapper) {
+        this.practiceService = practiceService;
+        this.wrongQuestionMapper = wrongQuestionMapper;
+    }
 
     @GetMapping
     @Operation(summary = "分页获取错题列表")
@@ -42,8 +45,9 @@ public class WrongQuestionController {
     @Operation(summary = "重做错题")
     public Result<SubmitResultDTO> redoWrongQuestion(
             @PathVariable Long id,
-            @RequestParam String answer) {
+            @RequestBody Map<String, String> body) {
         Long userId = SecurityUtils.getCurrentUserId();
+        String answer = body.get("answer");
         SubmitResultDTO result = practiceService.redoWrongQuestion(userId, id, answer);
         return Result.success(result);
     }
@@ -54,10 +58,10 @@ public class WrongQuestionController {
         Long userId = SecurityUtils.getCurrentUserId();
         WrongQuestion wq = wrongQuestionMapper.selectById(id);
         if (wq == null) {
-            return Result.error(ErrorCode.NOT_FOUND.getCode(), "错题记录不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "错题记录不存在");
         }
         if (!wq.getUserId().equals(userId)) {
-            return Result.error(ErrorCode.FORBIDDEN.getCode(), "无权删除该错题记录");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权删除该错题记录");
         }
         wrongQuestionMapper.deleteById(id);
         log.info("错题记录已删除: wrongId={}, userId={}", id, userId);

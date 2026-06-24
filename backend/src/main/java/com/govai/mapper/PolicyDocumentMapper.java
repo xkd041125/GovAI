@@ -13,4 +13,8 @@ public interface PolicyDocumentMapper extends BaseMapper<PolicyDocument> {
 
     @Select("SELECT * FROM policy_document WHERE vector_status = #{status}")
     List<PolicyDocument> selectByVectorStatus(@Param("status") String status);
+
+    /** 获取所有政策文档（供Agent服务同步用） */
+    @Select("SELECT id, title, content, source, publish_time, category FROM policy_document ORDER BY publish_time DESC")
+    List<PolicyDocument> selectAllForSync();
 }

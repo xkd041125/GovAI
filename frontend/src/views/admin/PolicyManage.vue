@@ -111,10 +111,10 @@ onMounted(fetchData);
 
   <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑文档' : '新增文档'" width="700px">
     <el-form :model="form" label-width="100px">
-      <el-form-item label="标题"><el-input v-model="form.title" /></el-form-item>
-      <el-form-item label="来源"><el-input v-model="form.source" /></el-form-item>
-      <el-form-item label="分类"><el-input v-model="form.category" /></el-form-item>
-      <el-form-item label="内容"><el-input v-model="form.content" type="textarea" :rows="10" /></el-form-item>
+      <el-form-item label="标题"><el-input v-model="form.title" maxlength="300" /></el-form-item>
+      <el-form-item label="来源"><el-input v-model="form.source" maxlength="200" /></el-form-item>
+      <el-form-item label="分类"><el-input v-model="form.category" maxlength="50" /></el-form-item>
+      <el-form-item label="内容"><el-input v-model="form.content" type="textarea" :rows="10" maxlength="50000" /></el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>

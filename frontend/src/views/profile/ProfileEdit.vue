@@ -1,11 +1,15 @@
 <script setup>
-import { onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useProfileStore } from '@/store/modules/profile';
 
 const profileStore = useProfileStore();
+const loading = ref(true);
 
-onMounted(() => profileStore.fetchProfile());
+onMounted(async () => {
+  await profileStore.fetchProfile();
+  loading.value = false;
+});
 
 async function handleSave() {
   try {
@@ -18,7 +22,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <el-card shadow="never">
+  <el-card shadow="never" v-loading="loading">
     <template #header><strong>个人报考画像</strong></template>
     <el-form label-width="100px" style="max-width:600px">
       <el-form-item label="专业">

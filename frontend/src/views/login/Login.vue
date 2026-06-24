@@ -67,6 +67,7 @@ async function handleLogin() {
                 v-model="form.username"
                 placeholder="用户名"
                 size="large"
+                autocomplete="username"
                 :prefix-icon="User"
               />
             </el-form-item>
@@ -77,6 +78,7 @@ async function handleLogin() {
                 show-password
                 placeholder="密码"
                 size="large"
+                autocomplete="current-password"
                 :prefix-icon="Lock"
               />
             </el-form-item>
@@ -95,12 +97,6 @@ async function handleLogin() {
 
           <div class="form-switch">
             还没有账号？<router-link to="/register" class="link">注册新账号</router-link>
-          </div>
-
-          <div class="demo-hint">
-            <p>演示账号</p>
-            <code>admin / admin123</code><span class="dot">·</span>
-            <code>chen / chen123</code>
           </div>
         </div>
       </div>
@@ -245,28 +241,6 @@ async function handleLogin() {
 .link {
   color: var(--cinnabar);
   font-weight: 600;
-}
-
-.demo-hint {
-  text-align: center;
-  padding: 14px;
-  background: var(--paper-warm);
-  border-radius: var(--radius-md);
-  font-size: 12px;
-  color: var(--ink-300);
-}
-.demo-hint p {
-  margin-bottom: 4px;
-}
-.demo-hint code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-900);
-  background: transparent;
-}
-.dot {
-  margin: 0 6px;
-  color: #ccc;
 }
 
 @media (max-width: 900px) {

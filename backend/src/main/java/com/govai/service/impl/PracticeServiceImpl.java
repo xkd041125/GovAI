@@ -17,23 +17,25 @@ import com.govai.mapper.WrongQuestionMapper;
 import com.govai.service.PracticeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class PracticeServiceImpl implements PracticeService {
 
-    @Autowired
-    private QuestionMapper questionMapper;
+    private final QuestionMapper questionMapper;
+    private final WrongQuestionMapper wrongQuestionMapper;
 
-    @Autowired
-    private WrongQuestionMapper wrongQuestionMapper;
+    public PracticeServiceImpl(QuestionMapper questionMapper, WrongQuestionMapper wrongQuestionMapper) {
+        this.questionMapper = questionMapper;
+        this.wrongQuestionMapper = wrongQuestionMapper;
+    }
 
     @Override
     public PageResult<Question> getQuestions(String type, Integer difficulty, Long page, Long size) {
@@ -95,13 +97,20 @@ public class PracticeServiceImpl implements PracticeService {
 
         Page<WrongQuestion> result = wrongQuestionMapper.selectPage(p, wrapper);
 
+        // 批量查询所有关联题目，避免 N+1 问题
+        List<Long> questionIds = result.getRecords().stream()
+                .map(WrongQuestion::getQuestionId)
+                .collect(Collectors.toList());
+        Map<Long, Question> questionMap = questionIds.isEmpty() ? Collections.emptyMap()
+                : questionMapper.selectBatchIds(questionIds).stream()
+                        .collect(Collectors.toMap(Question::getId, Function.identity()));
+
         // 转换为VO，并补齐题目详情
         List<WrongQuestionVO> voList = result.getRecords().stream()
                 .map(wq -> {
                     WrongQuestionVO vo = new WrongQuestionVO();
                     BeanUtils.copyProperties(wq, vo);
-                    Question question = questionMapper.selectById(wq.getQuestionId());
-                    vo.setQuestion(question);
+                    vo.setQuestion(questionMap.get(wq.getQuestionId()));
                     return vo;
                 })
                 .collect(Collectors.toList());
@@ -188,10 +197,15 @@ public class PracticeServiceImpl implements PracticeService {
             correctRate = Math.round((double) totalCorrect / totalQuestions * 10000.0) / 100.0;
         }
 
+        // 批量查询题目类型，避免 N+1 问题
+        Map<Long, Question> questionMap = questionIds.isEmpty() ? Collections.emptyMap()
+                : questionMapper.selectBatchIds(questionIds).stream()
+                        .collect(Collectors.toMap(Question::getId, Function.identity()));
+
         // 按题型分组统计
         List<TypeStatsDTO> byType = wrongQuestions.stream()
                 .collect(Collectors.groupingBy(wq -> {
-                    Question q = questionMapper.selectById(wq.getQuestionId());
+                    Question q = questionMap.get(wq.getQuestionId());
                     return q != null ? q.getType() : "未知";
                 }))
                 .entrySet().stream()

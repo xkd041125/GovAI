@@ -6,13 +6,13 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/login/Login.vue'),
-    meta: { requiresAuth: false, layout: 'blank' }
+    meta: { requiresAuth: false, layout: 'blank', title: '登录' }
   },
   {
     path: '/register',
     name: 'Register',
     component: () => import('@/views/login/Register.vue'),
-    meta: { requiresAuth: false, layout: 'blank' }
+    meta: { requiresAuth: false, layout: 'blank', title: '注册' }
   },
   {
     path: '/',
@@ -69,6 +69,12 @@ const routes = [
         meta: { title: '刷题错题', icon: 'Notebook' }
       },
       {
+        path: 'study-plan',
+        name: 'StudyPlan',
+        component: () => import('@/views/plan/StudyPlan.vue'),
+        meta: { title: '学习计划', icon: 'Calendar' }
+      },
+      {
         path: 'admin',
         name: 'AdminDashboard',
         component: () => import('@/views/admin/AdminDashboard.vue'),
@@ -108,6 +114,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
+  // 延迟加载 store 避免循环依赖
   const token = localStorage.getItem('token');
   const userRole = localStorage.getItem('userRole');
 
@@ -126,6 +133,10 @@ router.beforeEach((to, from, next) => {
   }
 
   next();
+});
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} - GovAI` : 'GovAI 浙江省公务员智能备考系统';
 });
 
 export default router;

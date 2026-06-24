@@ -1,7 +1,14 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import * as adminApi from '@/api/modules/admin';
 import { ElMessage, ElMessageBox } from 'element-plus';
+
+const rules = reactive({
+  positionName: [{ required: true, message: '请输入岗位名称', trigger: 'blur' }],
+  department: [{ required: true, message: '请输入招录单位', trigger: 'blur' }],
+  city: [{ required: true, message: '请输入地区', trigger: 'blur' }],
+  category: [{ required: true, message: '请输入类别', trigger: 'blur' }],
+});
 
 const loading = ref(false);
 const list = ref([]);
@@ -54,6 +61,8 @@ async function handleDelete(row) {
 }
 
 async function handleSave() {
+  const valid = await formRef.value?.validate().catch(() => false);
+  if (!valid) return;
   try {
     if (isEdit.value) {
       await adminApi.updatePosition(form.value.id, form.value);
@@ -92,15 +101,15 @@ onMounted(fetchData);
   </el-card>
 
   <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑岗位' : '新增岗位'" width="600px">
-    <el-form ref="formRef" :model="form" label-width="100px">
-      <el-form-item label="岗位名称"><el-input v-model="form.positionName" /></el-form-item>
-      <el-form-item label="招录单位"><el-input v-model="form.department" /></el-form-item>
-      <el-form-item label="地区"><el-input v-model="form.city" /></el-form-item>
-      <el-form-item label="类别"><el-input v-model="form.category" /></el-form-item>
-      <el-form-item label="学历要求"><el-input v-model="form.educationRequirement" /></el-form-item>
-      <el-form-item label="专业要求"><el-input v-model="form.majorRequirement" /></el-form-item>
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+      <el-form-item label="岗位名称" prop="positionName"><el-input v-model="form.positionName" maxlength="200" /></el-form-item>
+      <el-form-item label="招录单位" prop="department"><el-input v-model="form.department" maxlength="200" /></el-form-item>
+      <el-form-item label="地区" prop="city"><el-input v-model="form.city" maxlength="50" /></el-form-item>
+      <el-form-item label="类别" prop="category"><el-input v-model="form.category" maxlength="50" /></el-form-item>
+      <el-form-item label="学历要求"><el-input v-model="form.educationRequirement" maxlength="100" /></el-form-item>
+      <el-form-item label="专业要求"><el-input v-model="form.majorRequirement" maxlength="500" /></el-form-item>
       <el-form-item label="招录人数"><el-input-number v-model="form.recruitNum" :min="1" /></el-form-item>
-      <el-form-item label="岗位描述"><el-input v-model="form.description" type="textarea" /></el-form-item>
+      <el-form-item label="岗位描述"><el-input v-model="form.description" type="textarea" maxlength="2000" /></el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>

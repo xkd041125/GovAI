@@ -46,7 +46,8 @@ export const useUserStore = defineStore('user', () => {
       };
       localStorage.setItem('userRole', profile.role);
     } catch (e) {
-      // ignore
+      ElMessage.error('获取用户信息失败，请刷新重试');
+      console.error('fetchUserInfo error:', e);
     }
   }
 

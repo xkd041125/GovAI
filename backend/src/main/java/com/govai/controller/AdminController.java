@@ -33,6 +33,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -163,6 +165,31 @@ public class AdminController {
         return Result.success();
     }
 
+    @PostMapping("/positions/import")
+    @Operation(summary = "批量导入岗位", description = "接收JSON数组批量导入岗位数据")
+    public Result<Map<String, Integer>> importPositions(@RequestBody List<Position> positions) {
+        log.info("批量导入岗位: 共{}条", positions.size());
+        int success = 0, fail = 0;
+        for (Position pos : positions) {
+            try {
+                pos.setIsActive(1);
+                pos.setCreateTime(LocalDateTime.now());
+                pos.setUpdateTime(LocalDateTime.now());
+                positionMapper.insert(pos);
+                success++;
+            } catch (Exception e) {
+                log.warn("导入岗位失败: name={}, error={}", pos.getPositionName(), e.getMessage());
+                fail++;
+            }
+        }
+        log.info("批量导入完成: 成功{}条, 失败{}条", success, fail);
+        Map<String, Integer> result = new java.util.HashMap<>();
+        result.put("success", success);
+        result.put("fail", fail);
+        result.put("total", positions.size());
+        return Result.success(result);
+    }
+
     @PutMapping("/positions/{id}")
     @Operation(summary = "修改岗位", description = "更新指定岗位信息")
     public Result<Void> updatePosition(@PathVariable Long id, @RequestBody Position position) {
@@ -202,6 +229,31 @@ public class AdminController {
         question.setUpdateTime(LocalDateTime.now());
         questionMapper.insert(question);
         return Result.success();
+    }
+
+    @PostMapping("/questions/import")
+    @Operation(summary = "批量导入题目", description = "接收JSON数组批量导入题库")
+    public Result<Map<String, Integer>> importQuestions(@RequestBody List<Question> questions) {
+        log.info("批量导入题目: 共{}条", questions.size());
+        int success = 0, fail = 0;
+        for (Question q : questions) {
+            try {
+                q.setIsActive(1);
+                q.setCreateTime(LocalDateTime.now());
+                q.setUpdateTime(LocalDateTime.now());
+                questionMapper.insert(q);
+                success++;
+            } catch (Exception e) {
+                log.warn("导入题目失败: title={}, error={}", q.getTitle(), e.getMessage());
+                fail++;
+            }
+        }
+        log.info("批量导入题目完成: 成功{}条, 失败{}条", success, fail);
+        Map<String, Integer> result = new java.util.HashMap<>();
+        result.put("success", success);
+        result.put("fail", fail);
+        result.put("total", questions.size());
+        return Result.success(result);
     }
 
     @PutMapping("/questions/{id}")

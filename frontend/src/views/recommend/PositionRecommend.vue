@@ -56,7 +56,7 @@ function scoreColor(s) {
             <div v-for="item in result.eligible" :key="item.id" class="posi-card">
               <div class="posi-top">
                 <div class="posi-info">
-                  <h3>{{ item.name }}</h3>
+                  <h3>{{ item.positionName }}</h3>
                   <p class="posi-dept">{{ item.department }} · {{ item.city }}</p>
                 </div>
                 <div class="seal-score-sm" :style="{ borderColor: scoreColor(item.score), color: scoreColor(item.score) }">
@@ -82,7 +82,7 @@ function scoreColor(s) {
             <div v-for="item in result.ineligible" :key="item.id" class="posi-card muted">
               <div class="posi-top">
                 <div>
-                  <h3>{{ item.name }}</h3>
+                  <h3>{{ item.positionName }}</h3>
                   <p class="posi-dept">{{ item.department }} · {{ item.city }}</p>
                 </div>
                 <div class="seal-score-sm muted-seal">{{ item.score }}</div>

@@ -7,6 +7,7 @@ import com.govai.entity.RagChunk;
 import com.govai.exception.AiServiceException;
 import com.govai.mapper.PolicyDocumentMapper;
 import com.govai.mapper.RagChunkMapper;
+import com.govai.service.AgentClientService;
 import com.govai.service.DeepSeekService;
 import com.govai.service.RagService;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,9 @@ public class RagServiceImpl implements RagService {
     @Autowired
     private DeepSeekService deepSeekService;
 
+    @Autowired
+    private AgentClientService agentClientService;
+
     private static final String SYSTEM_PROMPT =
             "你是浙江省公务员考试政策专家。请严格基于以下知识库内容回答问题，不得编造任何政策结论。" +
             "如果知识库中没有相关信息，必须明确告知用户「未检索到明确依据，建议查看最新公告或咨询招录单位」。" +
@@ -41,6 +45,18 @@ public class RagServiceImpl implements RagService {
     @Override
     public ChatResultDTO ask(String question) {
         log.info("RAG问答请求: question={}", question);
+
+        // 1. 优先使用 LangChain RAG Agent 微服务
+        try {
+            if (agentClientService.isAvailable()) {
+                log.info("使用 Agent 微服务进行 RAG 问答");
+                return agentClientService.ragAsk(question);
+            }
+        } catch (Exception e) {
+            log.warn("Agent 微服务不可用，回退到本地 RAG: {}", e.getMessage());
+        }
+
+        // 2. 降级：本地 RAG 管道（policy_document LIKE 搜索 + DeepSeek）
 
         // 1. 从policy_document表搜索相关文档（关键词LIKE匹配标题和内容）
         List<PolicyDocument> matchedDocs = searchDocuments(question);

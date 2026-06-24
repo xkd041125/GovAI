@@ -15,6 +15,7 @@ const navItems = [
   { path: '/chat',       title: '政策问答',   icon: 'ChatLineSquare' },
   { path: '/interview',  title: 'AI 面试',    icon: 'Mic' },
   { path: '/practice',   title: '刷题错题',   icon: 'EditPen' },
+  { path: '/study-plan', title: '学习计划',   icon: 'Calendar' },
 ];
 
 const adminItems = [
@@ -52,7 +53,7 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
         <div
           v-for="item in navItems"
           :key="item.path"
-          :class="['nav-item', { active: currentPath === item.path }]"
+          :class="['nav-item', { active: currentPath === item.path || currentPath.startsWith(item.path + '/') }]"
           @click="go(item.path)"
         >
           <el-icon><component :is="item.icon" /></el-icon>
@@ -66,7 +67,7 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
         <div
           v-for="item in adminItems"
           :key="item.path"
-          :class="['nav-item', { active: currentPath === item.path }]"
+          :class="['nav-item', { active: currentPath === item.path || currentPath.startsWith(item.path + '/') }]"
           @click="go(item.path)"
         >
           <el-icon><component :is="item.icon" /></el-icon>

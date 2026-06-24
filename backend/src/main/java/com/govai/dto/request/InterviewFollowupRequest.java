@@ -18,4 +18,7 @@ public class InterviewFollowupRequest {
 
     @Schema(description = "上一轮评分")
     private Integer previousScore;
+
+    @Schema(description = "岗位类别")
+    private String positionCategory;
 }

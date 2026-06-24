@@ -11,6 +11,7 @@ import com.govai.entity.InterviewRecord;
 import com.govai.exception.AiServiceException;
 import com.govai.mapper.InterviewRecordMapper;
 import com.govai.security.SecurityUtils;
+import com.govai.service.AgentClientService;
 import com.govai.service.DeepSeekService;
 import com.govai.service.InterviewService;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,9 @@ public class InterviewServiceImpl implements InterviewService {
 
     @Autowired
     private DeepSeekService deepSeekService;
+
+    @Autowired
+    private AgentClientService agentClientService;
 
     @Autowired
     private InterviewRecordMapper interviewRecordMapper;
@@ -82,7 +86,17 @@ public class InterviewServiceImpl implements InterviewService {
     public InterviewQuestionDTO generateQuestion(String positionCategory) {
         log.info("生成面试题: positionCategory={}", positionCategory);
 
-        // 先尝试用DeepSeek生成
+        // 1. 优先使用 LangGraph Agent 微服务
+        try {
+            if (agentClientService.isAvailable()) {
+                log.info("使用 Agent 微服务生成面试题");
+                return agentClientService.generateInterviewQuestion(positionCategory);
+            }
+        } catch (Exception e) {
+            log.warn("Agent 微服务不可用，回退到 DeepSeek 直调: {}", e.getMessage());
+        }
+
+        // 2. 降级：用 DeepSeek 直接生成
         try {
             String prompt = buildGenerateQuestionPrompt(positionCategory);
             String response = deepSeekService.chatWithJsonMode(
@@ -104,7 +118,20 @@ public class InterviewServiceImpl implements InterviewService {
 
         InterviewResultDTO result;
 
-        // 先尝试用DeepSeek进行AI评分
+        // 1. 优先使用 LangGraph Agent 微服务
+        try {
+            if (agentClientService.isAvailable()) {
+                log.info("使用 Agent 微服务进行面试评分");
+                result = agentClientService.evaluateInterview(
+                        req.getQuestion(), req.getAnswer(), req.getPositionCategory());
+                saveInterviewRecord(req, result);
+                return result;
+            }
+        } catch (Exception e) {
+            log.warn("Agent 微服务不可用，回退到 DeepSeek 直调: {}", e.getMessage());
+        }
+
+        // 2. 降级：DeepSeek 直接评分
         try {
             String prompt = buildEvaluatePrompt(req.getQuestion(), req.getAnswer(), req.getPositionCategory());
             String response = deepSeekService.chatWithJsonMode(
@@ -127,6 +154,19 @@ public class InterviewServiceImpl implements InterviewService {
     public FollowUpDTO generateFollowup(InterviewFollowupRequest req) {
         log.info("生成追问: question={}, previousScore={}", req.getQuestion(), req.getPreviousScore());
 
+        // 1. 优先使用 Agent 微服务
+        try {
+            if (agentClientService.isAvailable()) {
+                log.info("使用 Agent 微服务生成追问");
+                return agentClientService.generateInterviewFollowup(
+                        req.getQuestion(), req.getAnswer(),
+                        req.getPreviousScore(), req.getPositionCategory());
+            }
+        } catch (Exception e) {
+            log.warn("Agent 微服务不可用，回退: {}", e.getMessage());
+        }
+
+        // 2. 降级
         try {
             String prompt = "基于以下面试题和回答，生成一道有针对性的追问问题。" +
                     "要求追问应针对回答中较薄弱的方面，考察考生的深度思考和应变能力。" +
@@ -345,7 +385,9 @@ public class InterviewServiceImpl implements InterviewService {
             interviewRecordMapper.insert(record);
             log.info("面试记录已保存: userId={}, id={}", record.getUserId(), record.getId());
         } catch (Exception e) {
-            log.error("保存面试记录失败", e);
+            log.error("保存面试记录失败: userId={}, score={}, question={}",
+                    SecurityUtils.getCurrentUserId(), result.getScore(),
+                    req.getQuestion() != null ? req.getQuestion().substring(0, Math.min(50, req.getQuestion().length())) : "null", e);
         }
     }
 

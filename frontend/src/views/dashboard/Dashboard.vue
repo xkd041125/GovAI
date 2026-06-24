@@ -43,7 +43,7 @@ onMounted(async () => {
             <h2>今日备考任务</h2>
           </div>
           <div class="panel-body">
-            <div v-for="(task, idx) in dashboard.tasks" :key="task" class="task-item">
+            <div v-for="(task, idx) in dashboard.tasks" :key="`task-${idx}`" class="task-item">
               <span class="task-num">{{ idx + 1 }}</span>
               <span>{{ task }}</span>
             </div>

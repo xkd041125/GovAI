@@ -28,12 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final UserDetailsService userDetailsService;
 
-    private static final List<String> SKIP_PATHS = List.of(
-            "/api/auth/**",
-            "/api/health",
-            "/swagger-ui/**",
-            "/v3/api-docs/**"
-    );
+    private static final List<String> SKIP_PATHS = Constants.PUBLIC_PATHS;
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 

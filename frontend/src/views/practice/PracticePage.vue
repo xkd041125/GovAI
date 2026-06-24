@@ -91,7 +91,7 @@ async function handleTabChange(tab) {
               <div class="q-options">
                 <button
                   v-for="(option, index) in [currentQuestion.optionA, currentQuestion.optionB, currentQuestion.optionC, currentQuestion.optionD].filter(Boolean)"
-                  :key="index"
+                  :key="String.fromCharCode(65 + index)"
                   :class="['opt-btn', optionClass(String.fromCharCode(65 + index))]"
                   :disabled="!!result"
                   @click="submitAns(String.fromCharCode(65 + index))"
