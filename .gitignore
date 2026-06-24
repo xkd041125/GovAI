@@ -18,3 +18,9 @@ Thumbs.db
 # 日志
 *.log
 npm-debug.log*
+
+# Maven
+backend/target/
+
+# 前端构建
+frontend/dist/

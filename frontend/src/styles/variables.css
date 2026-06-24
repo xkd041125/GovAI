@@ -1,0 +1,118 @@
+/* ============================================
+   GovAI — 江南书卷 设计令牌
+   水墨江南 × 文房四宝 × 青瓷文化
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap');
+
+:root {
+  /* ---- 色彩系统 ---- */
+  --ink-900: #141722;       /* 墨色 — 最深，侧边栏 */
+  --ink-800: #1e2333;       /* 墨色 — hover态 */
+  --ink-700: #2a3042;       /* 墨色 — 分割线 */
+  --ink-300: #8b90a0;       /* 墨色 — 辅助文字 */
+  --ink-100: #c8ccd4;       /* 墨色 — 禁用态 */
+
+  --paper: #faf7f2;         /* 宣纸 — 页面背景 */
+  --paper-white: #fefdfb;    /* 宣纸 — 卡片白 */
+  --paper-warm: #f3efe8;    /* 宣纸 — 微妙暖底 */
+
+  --cinnabar: #c44d34;       /* 朱砂 — 主强调色，印章红 */
+  --cinnabar-light: #fce8e3; /* 朱砂 — 浅底 */
+  --cinnabar-dark: #9e3a24;  /* 朱砂 — 深色 */
+
+  --mineral: #2c5f7c;        /* 石青 — 数据色 */
+  --mineral-light: #e8f0f6;  /* 石青 — 浅底 */
+
+  --bamboo: #4a8c6f;         /* 竹青 — 成功色 */
+  --bamboo-light: #e6f4ed;   /* 竹青 — 浅底 */
+
+  --gold: #c4974a;           /* 金 — 高亮/排名 */
+  --gold-light: #fdf3e2;     /* 金 — 浅底 */
+
+  /* ---- 排版 ---- */
+  --font-display: 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 42px;
+
+  /* ---- 间距 ---- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* ---- 圆角 ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- 阴影 ---- */
+  --shadow-sm: 0 1px 2px rgba(20, 23, 34, 0.04);
+  --shadow-md: 0 2px 8px rgba(20, 23, 34, 0.06);
+  --shadow-lg: 0 4px 16px rgba(20, 23, 34, 0.08);
+
+  /* ---- 过渡 ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}
+
+/* ---- 全局重置 ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--ink-900);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* ---- Element Plus 主题覆盖 ---- */
+:root {
+  --el-color-primary: var(--cinnabar);
+  --el-color-primary-light-3: var(--cinnabar-light);
+  --el-color-primary-dark-2: var(--cinnabar-dark);
+  --el-color-success: var(--bamboo);
+  --el-color-warning: var(--gold);
+  --el-color-info: var(--mineral);
+  --el-color-danger: #dc3545;
+  --el-border-radius-base: var(--radius-md);
+  --el-font-size-base: var(--text-base);
+  --el-bg-color: var(--paper-white);
+  --el-bg-color-page: var(--paper);
+  --el-fill-color-blank: var(--paper-white);
+  --el-text-color-primary: var(--ink-900);
+  --el-text-color-regular: var(--ink-900);
+  --el-text-color-secondary: var(--ink-300);
+  --el-border-color: #e8e4dd;
+}

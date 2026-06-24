@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.govai.mapper.WrongQuestionMapper">
+
+    <resultMap id="BaseResultMap" type="com.govai.entity.WrongQuestion">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="question_id" property="questionId" jdbcType="BIGINT"/>
+        <result column="wrong_count" property="wrongCount" jdbcType="INTEGER"/>
+        <result column="correct_count" property="correctCount" jdbcType="INTEGER"/>
+        <result column="last_wrong_time" property="lastWrongTime" jdbcType="TIMESTAMP"/>
+        <result column="last_correct_time" property="lastCorrectTime" jdbcType="TIMESTAMP"/>
+        <result column="note" property="note" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <resultMap id="WrongQuestionWithQuestionMap" type="com.govai.entity.WrongQuestion" extends="BaseResultMap">
+        <association property="question" javaType="com.govai.entity.Question">
+            <id column="q_id" property="id" jdbcType="BIGINT"/>
+            <result column="q_type" property="type" jdbcType="VARCHAR"/>
+            <result column="q_title" property="title" jdbcType="VARCHAR"/>
+            <result column="q_option_a" property="optionA" jdbcType="VARCHAR"/>
+            <result column="q_option_b" property="optionB" jdbcType="VARCHAR"/>
+            <result column="q_option_c" property="optionC" jdbcType="VARCHAR"/>
+            <result column="q_option_d" property="optionD" jdbcType="VARCHAR"/>
+            <result column="q_option_e" property="optionE" jdbcType="VARCHAR"/>
+            <result column="q_answer" property="answer" jdbcType="VARCHAR"/>
+            <result column="q_analysis" property="analysis" jdbcType="VARCHAR"/>
+            <result column="q_difficulty" property="difficulty" jdbcType="INTEGER"/>
+            <result column="q_tag" property="tag" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <select id="selectWithQuestion" resultMap="WrongQuestionWithQuestionMap">
+        SELECT
+            wq.id,
+            wq.user_id,
+            wq.question_id,
+            wq.wrong_count,
+            wq.correct_count,
+            wq.last_wrong_time,
+            wq.last_correct_time,
+            wq.note,
+            wq.create_time,
+            wq.update_time,
+            q.id AS q_id,
+            q.type AS q_type,
+            q.title AS q_title,
+            q.option_a AS q_option_a,
+            q.option_b AS q_option_b,
+            q.option_c AS q_option_c,
+            q.option_d AS q_option_d,
+            q.option_e AS q_option_e,
+            q.answer AS q_answer,
+            q.analysis AS q_analysis,
+            q.difficulty AS q_difficulty,
+            q.tag AS q_tag
+        FROM wrong_question wq
+        INNER JOIN question q ON wq.question_id = q.id
+        WHERE wq.user_id = #{userId}
+        ORDER BY wq.last_wrong_time DESC
+    </select>
+
+</mapper>
