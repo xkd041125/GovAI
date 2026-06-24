@@ -1,0 +1,14 @@
+{
+  "name": "govai-zhejiang-exam-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "浙江省公务员智能备考与岗位推荐系统前后端分离版",
+  "scripts": {
+    "install:all": "npm.cmd --prefix backend install && npm.cmd --prefix frontend install",
+    "dev": "concurrently \"npm.cmd --prefix backend run dev\" \"npm.cmd --prefix frontend run dev\"",
+    "start": "concurrently \"npm.cmd --prefix backend start\" \"npm.cmd --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
