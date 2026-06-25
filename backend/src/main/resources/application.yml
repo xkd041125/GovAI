@@ -39,7 +39,7 @@ mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
 
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:govai-jwt-secret-key-2024-zhejiang-province-exam}
   expiration: 7200000
   refresh-expiration: 604800000
 
@@ -54,7 +54,7 @@ agent-service:
 
 app:
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174}
   internal-api-key: ${INTERNAL_API_KEY:}
 
 logging:

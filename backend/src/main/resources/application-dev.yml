@@ -18,6 +18,12 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+jwt:
+  secret: govai-jwt-secret-key-2024-zhejiang-province-exam
+
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY}
+
 logging:
   level:
     com.govai: debug

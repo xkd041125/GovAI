@@ -54,7 +54,7 @@ const routes = [
         path: 'chat',
         name: 'PolicyChat',
         component: () => import('@/views/chat/PolicyChat.vue'),
-        meta: { title: '政策问答', icon: 'ChatDotSquare' }
+        meta: { title: 'AI助手', icon: 'ChatDotSquare' }
       },
       {
         path: 'interview',

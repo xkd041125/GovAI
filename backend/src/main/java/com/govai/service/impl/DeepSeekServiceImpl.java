@@ -49,7 +49,7 @@ public class DeepSeekServiceImpl implements DeepSeekService {
     }
 
     /**
-     * 核心调用方法
+     * 核心调用方法（含重试逻辑）
      *
      * @param systemPrompt 系统提示词
      * @param userMessage  用户消息
@@ -58,24 +58,56 @@ public class DeepSeekServiceImpl implements DeepSeekService {
      * @return AI回复内容
      */
     private String doChat(String systemPrompt, String userMessage, List<ChatMessage> history, boolean jsonMode) {
-        try {
-            String url = deepSeekConfig.getBaseUrl() + CHAT_ENDPOINT;
-            String requestBody = buildRequestBody(systemPrompt, userMessage, history, jsonMode);
+        int maxRetries = 2;
+        long retryDelayMs = 1000;
+        Exception lastException = null;
 
-            log.debug("DeepSeek请求: url={}, bodyLength={}", url, requestBody != null ? requestBody.length() : 0);
+        for (int attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                String url = deepSeekConfig.getBaseUrl() + CHAT_ENDPOINT;
+                String requestBody = buildRequestBody(systemPrompt, userMessage, history, jsonMode);
 
-            String response = restTemplate.postForObject(url, requestBody, String.class);
+                if (attempt > 0) {
+                    log.info("DeepSeek重试第{}次: url={}", attempt, url);
+                } else {
+                    log.debug("DeepSeek请求: url={}, bodyLength={}", url,
+                            requestBody != null ? requestBody.length() : 0);
+                }
 
-            log.debug("DeepSeek响应: length={}", response != null ? response.length() : 0);
+                String response = restTemplate.postForObject(url, requestBody, String.class);
 
-            return parseResponse(response);
-        } catch (RestClientException e) {
-            log.error("DeepSeek API调用失败: {}", e.getMessage(), e);
-            throw new AiServiceException("DeepSeek API调用失败：" + e.getMessage());
-        } catch (Exception e) {
-            log.error("DeepSeek服务异常: {}", e.getMessage(), e);
-            throw new AiServiceException("DeepSeek服务异常：" + e.getMessage());
+                log.debug("DeepSeek响应: length={}", response != null ? response.length() : 0);
+
+                return parseResponse(response);
+            } catch (RestClientException e) {
+                lastException = e;
+                log.warn("DeepSeek API调用失败(attempt={}/{}): {}", attempt + 1, maxRetries + 1, e.getMessage());
+                if (attempt < maxRetries) {
+                    try {
+                        Thread.sleep(retryDelayMs * (attempt + 1)); // 递增延迟
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                lastException = e;
+                log.warn("DeepSeek服务异常(attempt={}/{}): {}", attempt + 1, maxRetries + 1, e.getMessage());
+                if (attempt < maxRetries) {
+                    try {
+                        Thread.sleep(retryDelayMs * (attempt + 1));
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
         }
+
+        log.error("DeepSeek API调用最终失败（已重试{}次）: {}", maxRetries,
+                lastException != null ? lastException.getMessage() : "unknown");
+        throw new AiServiceException("DeepSeek API调用失败，已重试" + maxRetries + "次："
+                + (lastException != null ? lastException.getMessage() : "未知错误"));
     }
 
     /**

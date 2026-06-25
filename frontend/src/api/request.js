@@ -4,7 +4,7 @@ import router from '@/router';
 
 const service = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api',
-  timeout: 30000
+  timeout: 120000  // 增至120秒，AI调用可能较慢
 });
 
 service.interceptors.request.use(

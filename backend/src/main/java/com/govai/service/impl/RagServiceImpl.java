@@ -17,8 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -173,19 +176,132 @@ public class RagServiceImpl implements RagService {
     }
 
     /**
-     * 搜索相关文档
+     * 搜索相关文档（多关键词组合搜索 + 相关性排序）
+     *
+     * 从用户问题中提取关键词，对标题和内容进行多关键词OR匹配，
+     * 按匹配关键词数量和发布时间综合排序。
      */
     private List<PolicyDocument> searchDocuments(String question) {
-        // 按关键词LIKE匹配标题和内容
-        // 使用MyBatis-Plus的lambda查询
-        List<PolicyDocument> titleMatches = policyDocumentMapper.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PolicyDocument>()
-                        .like(PolicyDocument::getTitle, question)
-                        .or()
-                        .like(PolicyDocument::getContent, question)
-                        .orderByDesc(PolicyDocument::getPublishTime)
-        );
-        return titleMatches;
+        // 1. 提取关键词：按中文标点和空格分词，过滤停用词和短词
+        List<String> keywords = extractKeywords(question);
+
+        if (keywords.isEmpty()) {
+            // 如果没有提取到有效关键词，回退到原始问题模糊搜索
+            return policyDocumentMapper.selectList(
+                    new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PolicyDocument>()
+                            .like(PolicyDocument::getTitle, question)
+                            .or()
+                            .like(PolicyDocument::getContent, question)
+                            .orderByDesc(PolicyDocument::getPublishTime)
+            );
+        }
+
+        log.info("RAG搜索关键词: {}", keywords);
+
+        // 2. 用所有关键词组合搜索
+        com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PolicyDocument> wrapper =
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
+
+        // 对每个关键词在标题和内容中进行OR匹配
+        for (int i = 0; i < keywords.size(); i++) {
+            String kw = keywords.get(i);
+            if (i == 0) {
+                wrapper.like(PolicyDocument::getTitle, kw)
+                       .or()
+                       .like(PolicyDocument::getContent, kw);
+            } else {
+                wrapper.or()
+                       .like(PolicyDocument::getTitle, kw)
+                       .or()
+                       .like(PolicyDocument::getContent, kw);
+            }
+        }
+        wrapper.orderByDesc(PolicyDocument::getPublishTime);
+
+        List<PolicyDocument> results = policyDocumentMapper.selectList(wrapper);
+
+        // 3. 按相关性排序：匹配关键词多的文档排在前面
+        if (results != null && results.size() > 1) {
+            results.sort((a, b) -> {
+                int scoreA = countKeywordMatches(a, keywords);
+                int scoreB = countKeywordMatches(b, keywords);
+                return Integer.compare(scoreB, scoreA); // 降序
+            });
+        }
+
+        log.info("RAG搜索结果: {} 篇文档", results != null ? results.size() : 0);
+        return results;
+    }
+
+    /**
+     * 从问题中提取关键词
+     */
+    private List<String> extractKeywords(String question) {
+        if (question == null || question.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 常见停用词
+        Set<String> stopWords = new HashSet<>(Arrays.asList(
+            "的", "了", "在", "是", "我", "有", "和", "就", "不", "人", "都", "一",
+            "一个", "上", "也", "很", "到", "说", "要", "去", "你", "会", "着",
+            "没有", "看", "好", "自己", "这", "吗", "呢", "吧", "啊", "哦", "嗯",
+            "可以", "什么", "怎么", "哪些", "哪个", "如何", "为什么", "请问",
+            "能", "能够", "应该", "需要", "是不是", "有没有", "能否", "是否",
+            "关于", "对于", "根据", "按照", "通过", "经过", "为了", "由于",
+            "帮", "帮忙", "告诉", "说明", "介绍", "解释", "分析", "详细"
+        ));
+
+        // 按中文标点、空格、英文标点分词
+        String[] tokens = question.split("[，。！？、；：\\s,!\\.?;:]+");
+
+        List<String> keywords = new ArrayList<>();
+        for (String token : tokens) {
+            String trimmed = token.trim();
+            // 过滤停用词和过短/过长的词
+            if (trimmed.length() >= 2 && trimmed.length() <= 15
+                    && !stopWords.contains(trimmed)) {
+                keywords.add(trimmed);
+            }
+        }
+
+        // 如果关键词太少，尝试提取子词（2-4字滑动窗口）
+        if (keywords.size() < 2 && question.length() >= 4) {
+            String cleaned = question.replaceAll("[，。！？、；：\\s,!\\.?;:，的了吗呢吧啊哦嗯可以什么怎么哪些哪个如何请问能否是否]+", "");
+            for (int i = 0; i <= cleaned.length() - 2; i++) {
+                int end = Math.min(i + 4, cleaned.length());
+                for (int j = i + 2; j <= end; j++) {
+                    String sub = cleaned.substring(i, j);
+                    if (!stopWords.contains(sub) && sub.length() >= 2) {
+                        keywords.add(sub);
+                    }
+                }
+            }
+            // 去重并限制数量
+            keywords = keywords.stream().distinct().limit(10).collect(Collectors.toList());
+        }
+
+        return keywords;
+    }
+
+    /**
+     * 计算文档与关键词的匹配得分
+     */
+    private int countKeywordMatches(PolicyDocument doc, List<String> keywords) {
+        String title = doc.getTitle() != null ? doc.getTitle().toLowerCase() : "";
+        String content = doc.getContent() != null ? doc.getContent().toLowerCase() : "";
+
+        int score = 0;
+        for (String kw : keywords) {
+            String lowerKw = kw.toLowerCase();
+            if (title.contains(lowerKw)) {
+                score += 3; // 标题匹配权重更高
+            }
+            if (content.contains(lowerKw)) {
+                score += 1;
+            }
+        }
+        return score;
     }
 
     /**

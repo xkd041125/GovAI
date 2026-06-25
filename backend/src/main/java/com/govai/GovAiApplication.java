@@ -2,6 +2,11 @@ package com.govai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
+import java.util.Map;
 
 @SpringBootApplication
 public class GovAiApplication {
@@ -12,5 +17,17 @@ public class GovAiApplication {
         System.out.println("  后端服务启动成功!");
         System.out.println("  API文档: http://localhost:8080/swagger-ui.html");
         System.out.println("========================================");
+    }
+
+    @RestController
+    public static class HealthController {
+        @GetMapping("/api/health")
+        public Map<String, Object> health() {
+            return Map.of(
+                "status", "ok",
+                "service", "govai-backend",
+                "timestamp", LocalDateTime.now().toString()
+            );
+        }
     }
 }

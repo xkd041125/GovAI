@@ -154,6 +154,39 @@ public class AdminController {
 
     // ==================== 岗位管理 ====================
 
+    @GetMapping("/positions")
+    @Operation(summary = "岗位列表", description = "分页查询所有岗位")
+    public Result<PageResult<Position>> listPositions(
+            @RequestParam(defaultValue = "1") long page,
+            @RequestParam(defaultValue = "10") long size,
+            @RequestParam(required = false) String keyword) {
+        Page<Position> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Position> wrapper = new LambdaQueryWrapper<Position>()
+                .orderByDesc(Position::getCreateTime);
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(Position::getPositionName, keyword)
+                   .or().like(Position::getDepartment, keyword);
+        }
+        Page<Position> result = positionMapper.selectPage(pageParam, wrapper);
+        return Result.success(PageResult.of(result.getRecords(), result.getTotal(), page, size));
+    }
+
+    @GetMapping("/questions")
+    @Operation(summary = "题目列表", description = "分页查询所有题目")
+    public Result<PageResult<Question>> listQuestions(
+            @RequestParam(defaultValue = "1") long page,
+            @RequestParam(defaultValue = "10") long size,
+            @RequestParam(required = false) String type) {
+        Page<Question> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Question> wrapper = new LambdaQueryWrapper<Question>()
+                .orderByDesc(Question::getCreateTime);
+        if (type != null && !type.isEmpty()) {
+            wrapper.eq(Question::getType, type);
+        }
+        Page<Question> result = questionMapper.selectPage(pageParam, wrapper);
+        return Result.success(PageResult.of(result.getRecords(), result.getTotal(), page, size));
+    }
+
     @PostMapping("/positions")
     @Operation(summary = "新增岗位", description = "添加新的公务员招录岗位")
     public Result<Void> addPosition(@Valid @RequestBody Position position) {
