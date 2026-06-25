@@ -21,7 +21,7 @@ const form = ref({
   target: ''
 });
 
-// 按日期分组
+// 按日期分组（日期倒序：越靠后的在上面）
 const groupedPlans = computed(() => {
   const map = {};
   plans.value.forEach(p => {
@@ -29,7 +29,10 @@ const groupedPlans = computed(() => {
     if (!map[d]) map[d] = [];
     map[d].push(p);
   });
-  return map;
+  // 转为数组并按日期倒序排列
+  return Object.keys(map)
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+    .map(date => ({ date, dayPlans: map[date] }));
 });
 
 async function loadData() {
@@ -121,7 +124,7 @@ onMounted(loadData);
     <div class="stats-row">
       <div class="stat-card">
         <div class="stat-num">{{ stats.totalPlans }}</div>
-        <div class="stat-label">本周计划</div>
+        <div class="stat-label">总计划数</div>
       </div>
       <div class="stat-card done">
         <div class="stat-num">{{ stats.completedPlans }}</div>
@@ -139,24 +142,24 @@ onMounted(loadData);
 
     <!-- 操作栏 -->
     <div class="toolbar">
-      <h3>本周学习计划</h3>
+      <h3>学习计划</h3>
       <el-button type="primary" :icon="Plus" @click="openCreate">新建计划</el-button>
     </div>
 
     <!-- 按日期分组列表 -->
     <div v-if="loading" style="text-align:center;padding:40px;color:#607084">加载中...</div>
 
-    <div v-else-if="!Object.keys(groupedPlans).length" style="text-align:center;padding:60px;color:#a0b0c0">
+    <div v-else-if="!groupedPlans.length" style="text-align:center;padding:60px;color:#a0b0c0">
       <el-icon :size="48"><Calendar /></el-icon>
-      <p style="margin-top:12px">本周暂无学习计划，点击"新建计划"开始吧</p>
+      <p style="margin-top:12px">暂无学习计划，点击"新建计划"开始吧</p>
     </div>
 
-    <div v-else v-for="(dayPlans, date) in groupedPlans" :key="date" class="day-group">
+    <div v-else v-for="group in groupedPlans" :key="group.date" class="day-group">
       <div class="day-header">
         <el-icon><Clock /></el-icon>
-        <span>{{ date }}</span>
+        <span>{{ group.date }}</span>
       </div>
-      <div v-for="plan in dayPlans" :key="plan.id" class="plan-card" :class="{ completed: plan.status === 'COMPLETED' }">
+      <div v-for="plan in group.dayPlans" :key="plan.id" class="plan-card" :class="{ completed: plan.status === 'COMPLETED' }">
         <div class="plan-left">
           <div class="plan-type-dot" :style="{ background: typeColor(plan.type) }"></div>
           <div class="plan-info">

@@ -57,7 +57,7 @@ async function handleRegister() {
           <div class="seal-large">政</div>
           <h1 class="brand-heading">加入我们</h1>
           <p class="brand-desc">
-            创建账号，开启您的<br/>浙江省考智能备考之旅
+            创建账号，开启您的<br/>在浙上岸智能备考之旅
           </p>
         </div>
         <div class="brand-footer">

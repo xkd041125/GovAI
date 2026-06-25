@@ -8,12 +8,13 @@ GovAI Agent 微服务 —— FastAPI 入口
 """
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import chat, rag, interview
+from app.routers import chat, rag, interview, daily
 
 # 日志
 logging.basicConfig(
@@ -42,10 +43,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS —— 允许前端和 Java 后端跨域访问
+# CORS —— 仅允许指定前端和 Java 后端跨域访问
+_app_cors_origins = os.environ.get(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174"
+).split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_app_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,6 +60,7 @@ app.add_middleware(
 app.include_router(chat.router)
 app.include_router(rag.router)
 app.include_router(interview.router)
+app.include_router(daily.router)
 
 
 @app.get("/health")

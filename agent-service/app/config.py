@@ -32,14 +32,20 @@ class Settings(BaseSettings):
     @classmethod
     def validate_api_key(cls, v: str) -> str:
         if not v or v == "sk-your-api-key-here":
-            raise ValueError(
-                "DEEPSEEK_API_KEY 必须配置。请设置环境变量 DEEPSEEK_API_KEY"
+            import warnings
+            warnings.warn(
+                "⚠️  DEEPSEEK_API_KEY 未配置，Agent 服务的 LLM 调用将不可用。"
+                "请在 agent-service/.env 文件中设置有效的 API Key。"
             )
         return v
 
+    # 内部服务通信密钥
+    internal_api_key: str = "govai-internal-key"
+
     class Config:
-        env_file = None
+        env_file = ".env"
         env_file_encoding = "utf-8"
+        extra = "ignore"
 
 
 @lru_cache()

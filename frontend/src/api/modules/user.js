@@ -15,3 +15,11 @@ export function changePassword(data) {
 export function getDashboard() {
   return request.get('/user/dashboard');
 }
+
+export function uploadAvatar(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return request.post('/user/avatar', formData, {
+    timeout: 30000
+  });
+}

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { getQuestion, evaluate, followup } from '@/api/modules/interview';
+import { getQuestion, evaluate } from '@/api/modules/interview';
 import { ElMessage } from 'element-plus';
 import { TrophyBase, EditPen, MagicStick, ChatLineSquare } from '@element-plus/icons-vue';
 

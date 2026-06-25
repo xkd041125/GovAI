@@ -249,7 +249,8 @@ function handleKeydown(e) {
 .ai-chat-page {
   display: flex;
   gap: 0;
-  height: calc(100vh - 140px);
+  flex: 1;
+  min-height: 0;
   background: var(--paper-white);
   border-radius: var(--radius-lg);
   border: 1px solid var(--el-border-color);

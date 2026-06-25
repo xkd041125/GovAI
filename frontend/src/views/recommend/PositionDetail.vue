@@ -13,16 +13,21 @@ const loading = ref(true);
 onMounted(async () => {
   try {
     const id = route.params.id;
-    // getDetail returns { position: {...}, history: [...] }
-    const [detailData, histData, predData] = await Promise.all([
+    // 使用 allSettled 避免任一接口失败导致全部数据丢失
+    const [detailRes, histRes, predRes] = await Promise.allSettled([
       getDetail(id),
       getHistory(id),
       getPrediction(id)
     ]);
-    // Extract the position object from the wrapped response
-    position.value = detailData.position || detailData;
-    history.value = histData || [];
-    prediction.value = predData;
+    if (detailRes.status === 'fulfilled') {
+      position.value = detailRes.value.position || detailRes.value;
+    }
+    if (histRes.status === 'fulfilled') {
+      history.value = histRes.value || [];
+    }
+    if (predRes.status === 'fulfilled') {
+      prediction.value = predRes.value;
+    }
   } catch (e) {
     ElMessage.error('加载岗位详情失败');
   } finally {

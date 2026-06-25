@@ -226,6 +226,9 @@ public class UserServiceImpl implements UserService {
         if (req.getRealName() != null) {
             user.setRealName(req.getRealName());
         }
+        if (req.getAvatarUrl() != null) {
+            user.setAvatarUrl(req.getAvatarUrl());
+        }
 
         user.setUpdateTime(LocalDateTime.now());
         userMapper.updateById(user);

@@ -75,6 +75,12 @@ const routes = [
         meta: { title: '学习计划', icon: 'Calendar' }
       },
       {
+        path: 'daily',
+        name: 'DailyRecommend',
+        component: () => import('@/views/daily/DailyRecommend.vue'),
+        meta: { title: '每日荐读', icon: 'Reading' }
+      },
+      {
         path: 'admin',
         name: 'AdminDashboard',
         component: () => import('@/views/admin/AdminDashboard.vue'),
@@ -105,6 +111,13 @@ const routes = [
         meta: { title: '用户管理', role: 'ADMIN' }
       }
     ]
+  },
+  // 404 兜底路由
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('@/views/NotFound.vue'),
+    meta: { requiresAuth: false, layout: 'blank', title: '页面不存在' }
   }
 ];
 
@@ -136,7 +149,7 @@ router.beforeEach((to, from, next) => {
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} - GovAI` : 'GovAI 浙江省公务员智能备考系统';
+  document.title = to.meta.title ? `${to.meta.title} - 在浙上岸` : '在浙上岸 · 浙江省公务员智能备考平台';
 });
 
 export default router;

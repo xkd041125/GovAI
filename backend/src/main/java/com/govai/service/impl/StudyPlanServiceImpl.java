@@ -84,15 +84,11 @@ public class StudyPlanServiceImpl implements StudyPlanService {
 
     @Override
     public List<StudyPlan> getWeekPlans(Long userId) {
-        LocalDate today = LocalDate.now();
-        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        LocalDate sunday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
-
+        // 返回所有计划，按日期倒序（最近在上）
         return studyPlanMapper.selectList(
                 new LambdaQueryWrapper<StudyPlan>()
                         .eq(StudyPlan::getUserId, userId)
-                        .between(StudyPlan::getPlanDate, monday, sunday)
-                        .orderByAsc(StudyPlan::getPlanDate)
+                        .orderByDesc(StudyPlan::getPlanDate)
                         .orderByDesc(StudyPlan::getCreateTime)
         );
     }
@@ -120,6 +116,7 @@ public class StudyPlanServiceImpl implements StudyPlanService {
 
     @Override
     public StudyStats getStats(Long userId) {
+        // 统计全部计划（与列表显示范围一致）
         List<StudyPlan> allPlans = studyPlanMapper.selectList(
                 new LambdaQueryWrapper<StudyPlan>()
                         .eq(StudyPlan::getUserId, userId)
@@ -132,7 +129,6 @@ public class StudyPlanServiceImpl implements StudyPlanService {
         long pending = total - completed;
         double rate = total > 0 ? Math.round((double) completed / total * 1000.0) / 10.0 : 0;
 
-        // 计算连续打卡天数
         long streak = computeStreak(allPlans);
 
         return new StudyStats(total, completed, pending, rate, streak);

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useUserStore } from '@/store/modules/user';
 
@@ -7,15 +7,32 @@ const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();
 
+// 刷新后恢复用户信息（token还在但内存中的userInfo丢了）
+onMounted(async () => {
+  if (!userStore.userInfo && userStore.isLoggedIn) {
+    await userStore.fetchUserInfo();
+  }
+});
+
+// 头像完整URL（后端返回 /uploads/... 需拼接 baseUrl）
+const avatarFullUrl = computed(() => {
+  const url = userStore.userInfo?.avatarUrl;
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  const apiBase = (import.meta.env.VITE_API_BASE || '/api').replace(/\/api$/, '');
+  return apiBase + url;
+});
+
 const navItems = [
   { path: '/dashboard',  title: '备考工作台', icon: 'HomeFilled' },
-  { path: '/profile',    title: '个人画像',   icon: 'User' },
+  { path: '/profile',    title: '个人信息',   icon: 'User' },
   { path: '/recommend',  title: '岗位推荐',   icon: 'Aim' },
   { path: '/analysis',   title: '数据分析',   icon: 'TrendCharts' },
   { path: '/chat',       title: '政策问答',   icon: 'ChatLineSquare' },
   { path: '/interview',  title: 'AI 面试',    icon: 'Mic' },
   { path: '/practice',   title: '刷题错题',   icon: 'EditPen' },
   { path: '/study-plan', title: '学习计划',   icon: 'Calendar' },
+  { path: '/daily',      title: '每日荐读',   icon: 'Reading' },
 ];
 
 const adminItems = [
@@ -42,8 +59,8 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
           <span>政</span>
         </div>
         <div class="brand-text">
-          <span class="brand-name">GovAI</span>
-          <span class="brand-sub">浙江省考 · 智能备考</span>
+          <span class="brand-name">在浙上岸</span>
+          <span class="brand-sub">浙江省考智能备考平台</span>
         </div>
       </div>
 
@@ -79,7 +96,15 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
       <div class="sidebar-footer">
         <div class="user-chip">
           <span class="user-avatar">
-            {{ (userStore.userInfo?.realName || userStore.username || '?').charAt(0) }}
+            <img
+              v-if="avatarFullUrl"
+              :src="avatarFullUrl"
+              alt="头像"
+              class="user-avatar-img"
+            />
+            <template v-else>
+              {{ (userStore.userInfo?.realName || userStore.username || '?').charAt(0) }}
+            </template>
           </span>
           <span class="user-name">{{ userStore.userInfo?.realName || userStore.username }}</span>
         </div>
@@ -92,14 +117,12 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
       <header class="topbar">
         <div>
           <span class="topbar-eyebrow">Graduation Project &nbsp;·&nbsp; 2026</span>
-          <h1 class="topbar-title">浙江省公务员智能备考与岗位推荐系统</h1>
+          <h1 class="topbar-title">在浙上岸 · 浙江省公务员智能备考平台</h1>
         </div>
       </header>
       <main class="content">
         <router-view v-slot="{ Component }">
-          <transition name="page-fade" mode="out-in">
-            <component :is="Component" />
-          </transition>
+          <component :is="Component" :key="$route.fullPath" />
         </router-view>
       </main>
     </div>
@@ -231,6 +254,13 @@ function handleLogout() { userStore.logout(); router.push('/login'); }
   place-items: center;
   font-size: 13px;
   font-weight: 700;
+  overflow: hidden;
+}
+.user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .user-name {
   color: var(--ink-100);

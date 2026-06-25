@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: govai-backend
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/govai?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
     username: ${DB_USERNAME:root}
@@ -39,7 +43,7 @@ mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
 
 jwt:
-  secret: ${JWT_SECRET:govai-jwt-secret-key-2024-zhejiang-province-exam}
+  secret: ${JWT_SECRET}
   expiration: 7200000
   refresh-expiration: 604800000
 

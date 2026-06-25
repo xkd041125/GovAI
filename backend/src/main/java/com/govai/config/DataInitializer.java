@@ -21,7 +21,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         try {
-            // 确保管理员账号存在（仅在首次创建时设置密码，后续重启不覆盖）
+            // 确保管理员账号存在（仅在首次创建时设置密码，后续重启不覆盖用户修改的密码）
             User admin = userMapper.selectByUsername("admin");
             if (admin == null) {
                 admin = new User();
@@ -31,15 +31,10 @@ public class DataInitializer implements CommandLineRunner {
                 admin.setMajor("计算机科学与技术");
                 admin.setEducation("硕士");
                 admin.setEnabled(1);
-            }
-            // 每次启动都确保密码正确（seed data 中的哈希无效）
-            admin.setPassword(passwordEncoder.encode("admin123"));
-            if (admin.getId() != null) {
-                userMapper.updateById(admin);
-            } else {
+                admin.setPassword(passwordEncoder.encode("admin123"));
                 userMapper.insert(admin);
+                log.info("管理员账号已创建: admin / admin123");
             }
-            log.info("管理员账号就绪: admin / admin123");
 
             User chen = userMapper.selectByUsername("chen");
             if (chen == null) {
@@ -54,14 +49,10 @@ public class DataInitializer implements CommandLineRunner {
                 chen.setTargetCity("杭州");
                 chen.setTargetCategory("综合管理");
                 chen.setEnabled(1);
-            }
-            chen.setPassword(passwordEncoder.encode("chen123"));
-            if (chen.getId() != null) {
-                userMapper.updateById(chen);
-            } else {
+                chen.setPassword(passwordEncoder.encode("chen123"));
                 userMapper.insert(chen);
+                log.info("普通测试用户已创建: chen / chen123");
             }
-            log.info("普通测试用户就绪: chen / chen123");
         } catch (Exception e) {
             log.error("初始化用户数据失败", e);
         }

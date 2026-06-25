@@ -33,7 +33,8 @@ public class InternalController {
 
     private void verifyInternalKey(String key) {
         if (internalApiKey == null || internalApiKey.isEmpty()) {
-            return; // 未配置则不校验
+            // 未配置内部密钥时拒绝访问，防止接口被未授权调用
+            throw new BusinessException(ErrorCode.FORBIDDEN, "内部服务密钥未配置，禁止访问");
         }
         if (key == null || !key.equals(internalApiKey)) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "无效的内部服务密钥");

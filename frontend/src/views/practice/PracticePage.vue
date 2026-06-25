@@ -23,7 +23,8 @@ onMounted(async () => {
 async function loadQuestions() {
   loading.value = true;
   try {
-    questions.value = await getQuestions({ type: '', size: 50 });
+    const res = await getQuestions({ type: '', size: 50 });
+    questions.value = res.records || [];
     currentIdx.value = 0; selectedAnswer.value = ''; result.value = null;
   } catch (e) { ElMessage.error('加载题目失败'); }
   finally { loading.value = false; }
@@ -34,7 +35,10 @@ async function loadStats() {
 }
 
 async function loadWrong() {
-  try { wrongList.value = await getList({ page: 1, size: 50 }); } catch (e) { /* */ }
+  try {
+    const res = await getList({ page: 1, size: 50 });
+    wrongList.value = res.records || [];
+  } catch (e) { /* */ }
 }
 
 async function submitAns(answer) {

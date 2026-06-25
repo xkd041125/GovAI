@@ -21,6 +21,8 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem('token', res.accessToken);
     localStorage.setItem('refreshToken', res.refreshToken);
     localStorage.setItem('userRole', res.role);
+    // 登录响应不含 avatarUrl，需拉取完整资料以展示头像等信息
+    fetchUserInfo().catch(() => {});
     return res;
   }
 
@@ -32,6 +34,8 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem('token', res.accessToken);
     localStorage.setItem('refreshToken', res.refreshToken);
     localStorage.setItem('userRole', res.role);
+    // 注册响应不含 avatarUrl，需拉取完整资料以展示头像等信息
+    fetchUserInfo().catch(() => {});
     return res;
   }
 
@@ -42,7 +46,8 @@ export const useUserStore = defineStore('user', () => {
         id: profile.id,
         username: profile.username,
         role: profile.role,
-        realName: profile.realName
+        realName: profile.realName,
+        avatarUrl: profile.avatarUrl
       };
       localStorage.setItem('userRole', profile.role);
     } catch (e) {

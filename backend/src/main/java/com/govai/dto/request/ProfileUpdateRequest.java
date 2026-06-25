@@ -1,5 +1,6 @@
 package com.govai.dto.request;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -24,9 +25,12 @@ public class ProfileUpdateRequest {
     @Size(max = 50, message = "岗位类别长度不超过50个字符")
     private String targetCategory;
 
-    @Size(max = 20, message = "手机号长度不超过20个字符")
+    @Pattern(regexp = "^$|^1[3-9]\\d{9}$", message = "手机号格式不正确（需为11位）")
     private String phone;
 
     @Size(max = 50, message = "真实姓名长度不超过50个字符")
     private String realName;
+
+    @Size(max = 255, message = "头像URL长度不超过255个字符")
+    private String avatarUrl;
 }
